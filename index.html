@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNF Approval Portal</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">C</div><div><strong>CNF Control Desk</strong><small>Change Note Form · Procurement approvals</small></div></div>
+  <div class="top-actions"><span class="live-dot">● Local workspace</span><button class="btn btn-light" id="exportBtn">Export data</button></div>
+</header>
+<main class="shell">
+  <section class="hero"><div><div class="eyebrow">PROJECT PROCUREMENT WORKFLOW</div><h1>Change Note Form</h1><p>Prepare, review and route CNFs through the approval chain before SCM purchase-order preparation.</p></div><button class="btn btn-primary" id="newBtn">＋ Create new CNF</button></section>
+  <nav class="tabs"><button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="prepare">CNF preparation</button><button class="tab" data-tab="records">CNF register</button></nav>
+  <section id="dashboard" class="view active">
+    <div class="stats">
+      <article class="stat"><span>Total CNFs</span><strong id="totalCount">0</strong><small>All generated CNFs</small></article>
+      <article class="stat"><span>Pending approvals</span><strong id="pendingCount">0</strong><small>Awaiting an approver</small></article>
+      <article class="stat"><span>At SCM</span><strong id="scmCount">0</strong><small>Ready for PO preparation</small></article>
+      <article class="stat"><span>Approved / closed</span><strong id="approvedCount">0</strong><small>Approval chain completed</small></article>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Approval ageing</h2><p>Current pending stage and elapsed calendar days since it entered that stage.</p></div><span class="pill pill-neutral">Live from CNF register</span></div>
+      <div class="table-wrap"><table><thead><tr><th>CNF No.</th><th>Project</th><th>Initiator</th><th>Pending at</th><th>Since</th><th>Ageing</th><th>Amount incl. GST</th><th></th></tr></thead><tbody id="ageingRows"></tbody></table></div>
+      <div id="emptyDash" class="empty">No CNFs yet. Create a CNF to start the approval workflow.</div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>Workflow overview</h2><p>Standard approval sequence configured for every CNF.</p></div></div><div class="workflow" id="workflowOverview"></div></div>
+  </section>
+  <section id="prepare" class="view">
+    <form id="cnfForm">
+      <div class="panel">
+        <div class="panel-head"><div><h2>CNF header</h2><p>Capture project, vendor and purchase-order reference details.</p></div><span class="pill pill-blue">Preparation format</span></div>
+        <div class="form-grid">
+          <label>CNF number<input id="cnfNo" placeholder="Auto-generated on save" readonly></label>
+          <label>CNF date<input id="cnfDate" type="date" required></label>
+          <label>Project name<input id="project" required placeholder="Enter project name"></label>
+          <label>CNF initiator<input id="initiator" required placeholder="Name of initiator"></label>
+          <label>Type of CNF<select id="cnfType"><option>New Item</option><option>Change in Unit Rate</option><option>Addition of New Items</option><option>PO Short Close</option><option>Scope Change</option><option>Final Amendment</option><option>Addition & Deletion of Items</option><option>Regularization</option><option>New Order</option></select></label>
+          <label>Amendment no.<input id="amendment" placeholder="If applicable"></label>
+          <label>Existing PO no. & date<input id="poRef" placeholder="PO number / date"></label>
+          <label>Vendor name<input id="vendor" placeholder="Vendor / supplier"></label>
+          <label class="span-2">Item / work description<textarea id="description" rows="2" placeholder="Brief description of the change / procurement"></textarea></label>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Detailed CNF calculation</h2><p>Enter the budget and PO quantities/rates. Amounts, budget balance and variation are calculated automatically.</p></div><button type="button" class="btn btn-outline" id="addRow">＋ Add line item</button></div>
+        <div class="table-wrap calc-wrap"><table class="calc-table"><thead><tr><th rowspan="2">#</th><th rowspan="2">Item / work description</th><th rowspan="2">Budget (₹)</th><th rowspan="2">UOM</th><th colspan="3">As per original PO (A)</th><th colspan="3">As per amended PO (B)</th><th colspan="3">Amendment details</th><th rowspan="2">Remarks</th><th rowspan="2"></th></tr><tr><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th><th>Δ Qty</th><th>Δ Rate</th><th>Δ Amount (₹)</th></tr></thead><tbody id="lineItems"></tbody></table></div>
+        <div class="totals-grid">
+          <div class="total-box"><span>Total budget</span><strong id="budgetTotal">₹0.00</strong></div>
+          <div class="total-box"><span>Original PO (A), ex-works</span><strong id="originalTotal">₹0.00</strong></div>
+          <div class="total-box"><span>Amended PO (B), ex-works</span><strong id="amendedTotal">₹0.00</strong></div>
+          <div class="total-box"><span>Variation (B − A)</span><strong id="variationTotal">₹0.00</strong></div>
+          <div class="total-box"><span>GST @ 18% on amended PO</span><strong id="gstTotal">₹0.00</strong></div>
+          <div class="total-box emphasis"><span>Amended PO total incl. GST</span><strong id="grandTotal">₹0.00</strong></div>
+        </div>
+        <div class="calc-notes"><span id="budgetStatus" class="pill pill-neutral">Budget position: not calculated</span><span id="variationPct">Variation vs original PO: 0.00%</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Change justification & impact</h2><p>Record the basis and implications of the proposed change.</p></div></div>
+        <div class="form-grid">
+          <label class="span-2">Reason / justification<textarea id="reason" rows="3" placeholder="Reason for change, background and justification"></textarea></label>
+          <label>Quantity change<select id="quantityChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Unit rate change<select id="rateChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Delivery change<select id="deliveryChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Payment change<select id="paymentChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Technical specification change<select id="technicalChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Other change<select id="otherChange"><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+          <label>Engineering schedule impact<select id="engineeringImpact"><option>Undetermined</option><option>Yes</option><option>No</option></select></label>
+          <label>Procurement schedule impact<select id="procurementImpact"><option>Undetermined</option><option>Yes</option><option>No</option></select></label>
+          <label>Construction schedule impact<select id="constructionImpact"><option>Undetermined</option><option>Yes</option><option>No</option></select></label>
+          <label>Critical path impacted<select id="criticalImpact"><option>Undetermined</option><option>Yes</option><option>No</option></select></label>
+          <label>Client approval to proceed<select id="clientApproval"><option>Undetermined</option><option>Proceed with trend/change development only</option><option>Do not proceed; wait for client approval</option><option>Proceed with change development and begin work while documenting costs</option></select></label>
+          <label>CEO approval required?<select id="ceoRequired"><option value="no">No — optional step skipped</option><option value="yes">Yes — include CEO approval</option></select></label>
+          <label class="span-2">Remarks / supporting document references<textarea id="remarks" rows="2" placeholder="Enclosures, quotations, BDR reference, notes"></textarea></label>
+        </div>
+        <div class="notice">Remaining terms and conditions shall remain as per the existing PO unless specifically stated otherwise. BDR flag is automatically indicated when the amended ex-works PO value exceeds the total budget.</div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn btn-light" id="resetBtn">Clear form</button><button type="submit" class="btn btn-primary">Save CNF & initiate approval →</button></div>
+    </form>
+  </section>
+  <section id="records" class="view">
+    <div class="panel"><div class="panel-head"><div><h2>CNF register</h2><p>All generated CNFs and their current workflow status.</p></div><input class="search" id="searchBox" placeholder="Search CNF / project / vendor"></div>
+    <div class="table-wrap"><table><thead><tr><th>CNF No.</th><th>Date</th><th>Project</th><th>Vendor</th><th>Type</th><th>Current stage</th><th>Ageing</th><th>Amended total</th><th>Status</th><th>Action</th></tr></thead><tbody id="registerRows"></tbody></table></div><div id="emptyRegister" class="empty">No CNFs generated yet.</div></div>
+  </section>
+</main>
+<div id="detailModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">CNF WORKFLOW</span><h2 id="modalTitle">CNF details</h2></div><button class="icon-btn" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
